@@ -72,9 +72,9 @@ on-activate = """
 ## ... environments to create a composed environment
 ## ------------------------------------------------------------------
 [include]
-# environments = [
-#     { dir = "../common" }
-# ]
+environments = [
+    { dir = "db" }
+]
 
 
 ## Build and publish your own packages ------------------------------
