@@ -1,0 +1,4 @@
+:PROPERTIES:
+:CATEGORY: gator
+:END:
+* TODO try the same with devenv
