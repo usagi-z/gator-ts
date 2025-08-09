@@ -2,7 +2,7 @@ import { exit } from "process";
 import { readConfig, setUser } from "./config";
 
 
-type CommandHandler = (cmdName: string, ...args: string[]) => void;
+type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
 
 type CommandRegistry = Record<string, CommandHandler>;
 
@@ -12,13 +12,13 @@ function registerCommand(registry: CommandRegistry, cmdName: string, handler: Co
     }
 }
 
-function runCommand(registry: CommandRegistry, cmdName: string, ...args: string[]) {
+async function runCommand(registry: CommandRegistry, cmdName: string, ...args: string[]) {
     if (registry[cmdName] !== undefined) {
         registry[cmdName](cmdName, ...args);
     }
 }
 
-function handlerLogin(cmdName: string, ...args: string[]): void {
+async function handlerLogin(cmdName: string, ...args: string[]): Promise<void> {
     const username = args[0];
     if (username === undefined) {
         throw Error('username is required');
@@ -28,7 +28,7 @@ function handlerLogin(cmdName: string, ...args: string[]): void {
     console.log("User has been set to", username);
 }
 
-function main() {
+async function main() {
     const registry: CommandRegistry = {};
     registerCommand(registry, "login", handlerLogin);
 
@@ -41,11 +41,12 @@ function main() {
     }
 
     try {
-        runCommand(registry, cmdName, ...args);
+        await runCommand(registry, cmdName, ...args);
     } catch (e: any) {
         console.log(e.message);
         process.exit(1);
     }
+    process.exit(0);
 }
 
 main();
