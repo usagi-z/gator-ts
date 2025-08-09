@@ -1,5 +1,5 @@
-import { exit } from "process";
 import { readConfig, setUser } from "./config";
+import { createUser, getUserByName } from "./db/queries/users";
 
 
 type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
@@ -14,7 +14,7 @@ function registerCommand(registry: CommandRegistry, cmdName: string, handler: Co
 
 async function runCommand(registry: CommandRegistry, cmdName: string, ...args: string[]) {
     if (registry[cmdName] !== undefined) {
-        registry[cmdName](cmdName, ...args);
+        await registry[cmdName](cmdName, ...args);
     }
 }
 
@@ -23,14 +23,35 @@ async function handlerLogin(cmdName: string, ...args: string[]): Promise<void> {
     if (username === undefined) {
         throw Error('username is required');
     }
+    const user = await getUserByName(username);
+    if (user === undefined) {
+        throw Error(`user '${username}' doesn't exist`);
+    }
     const cfg = readConfig();
     setUser(cfg, username);
     console.log("User has been set to", username);
 }
 
+async function handlerRegister(cmdName: string, ...args: string[]): Promise<void> {
+    const username = args[0];
+    if (username === undefined) {
+        throw Error('username is required');
+    }
+    const existingUser = await getUserByName(username);
+    if (existingUser !== undefined) {
+        throw Error(`user '${username}' already exists`);
+    }
+    const createdUser = await createUser(username);
+    const cfg = readConfig();
+    setUser(cfg, username);
+    console.log(`user ${username} was created`);
+    console.log(createdUser);
+}
+
 async function main() {
     const registry: CommandRegistry = {};
     registerCommand(registry, "login", handlerLogin);
+    registerCommand(registry, "register", handlerRegister);
 
     const args = process.argv.splice(2);
 
