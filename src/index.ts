@@ -1,5 +1,73 @@
 import { readConfig, setUser } from "./config";
 import { createUser, deleteAllUsers, getUserByName, getUsers } from "./db/queries/users";
+import { XMLParser } from "fast-xml-parser";
+
+type RSSFeed = {
+    channel: {
+        title: string;
+        link: string;
+        description: string;
+        item: RSSItem[];
+    };
+};
+
+type RSSItem = {
+  title: string;
+  link: string;
+  description: string;
+  pubDate: string;
+};
+
+async function fetchFeed(feedURL: string): Promise<RSSFeed> {
+    const headers = { "User-Agent": "gator" }
+    const response = await fetch(feedURL, {
+        method: "GET",
+        headers,
+    });
+
+    const responseText = await response.text();
+    const parser = new XMLParser();
+    const parsed = parser.parse(responseText).rss;
+    if (parsed.channel === undefined) {
+        throw Error(`could not read channel`)
+    }
+
+    const { title, link, description } = parsed.channel;
+    if (title === undefined ||
+        link === undefined ||
+        description === undefined)
+    {
+        throw Error(`could not read channel metadata`)
+    }
+
+    if (parsed.channel.item === undefined ) {
+        throw Error('channel has no items')
+    }
+    let resultItem: RSSItem[] = [];
+    if (!Array.isArray(parsed.channel.item)) {
+        resultItem = [];
+    } else {
+        parsed.channel.item.forEach((i: any) => {
+            let { title, link, description, pubDate } = i;
+            if (title !== undefined &&
+                link !== undefined &&
+                description !== undefined &&
+                pubDate !== undefined
+            ) {
+                resultItem.push({ title, link, description, pubDate });
+            }
+        });
+    }
+    return {
+        channel: {
+            title,
+            link,
+            description,
+            item: resultItem
+        }
+    }
+}
+
 
 
 type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
@@ -67,12 +135,20 @@ async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
     });
 };
 
+async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
+    const feed = await fetchFeed("https://www.wagslane.dev/index.xml");
+    console.log(feed);
+};
+
+
+
 async function main() {
     const registry: CommandRegistry = {};
     registerCommand(registry, "login", handlerLogin);
     registerCommand(registry, "register", handlerRegister);
     registerCommand(registry, "reset", handlerReset);
     registerCommand(registry, "users", handlerUsers);
+    registerCommand(registry, "agg", handlerAgg);
 
     const args = process.argv.splice(2);
 
