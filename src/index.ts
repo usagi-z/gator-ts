@@ -1,5 +1,5 @@
 import { readConfig, setUser } from "./config";
-import { createUser, getUserByName } from "./db/queries/users";
+import { createUser, deleteAllUsers, getUserByName, getUsers } from "./db/queries/users";
 
 
 type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
@@ -48,10 +48,31 @@ async function handlerRegister(cmdName: string, ...args: string[]): Promise<void
     console.log(createdUser);
 }
 
+async function handlerReset(cmdName: string, ...args: string[]): Promise<void> {
+    const results = await deleteAllUsers();
+    if (results === undefined) {
+        throw Error('database reset not successful')
+    }
+    console.log(`deleted ${results.length} records from the users table`);
+};
+
+async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
+    const results = await getUsers();
+    if (results === undefined) {
+        throw Error('reading users not successful')
+    }
+    const currentUser = readConfig().currentUserName;
+    results.forEach((user) => {
+        console.log('*', user.name, user.name === currentUser ? '(current)' : '');
+    });
+};
+
 async function main() {
     const registry: CommandRegistry = {};
     registerCommand(registry, "login", handlerLogin);
     registerCommand(registry, "register", handlerRegister);
+    registerCommand(registry, "reset", handlerReset);
+    registerCommand(registry, "users", handlerUsers);
 
     const args = process.argv.splice(2);
 

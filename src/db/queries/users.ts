@@ -12,3 +12,13 @@ export async function getUserByName(name: string) {
     const [result] = await db.select().from(users).where(eq(users.name, name))
     return result;
 }
+
+export async function getUsers() {
+    const results = await db.select().from(users);
+    return results;
+}
+
+export async function deleteAllUsers() {
+    const results = await db.delete(users).returning();
+    return results;
+}
