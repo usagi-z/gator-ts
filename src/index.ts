@@ -1,6 +1,8 @@
 import { readConfig, setUser } from "./config";
+import { createFeed } from "./db/queries/feeds";
 import { createUser, deleteAllUsers, getUserByName, getUsers } from "./db/queries/users";
 import { XMLParser } from "fast-xml-parser";
+import { Feed, User } from "./db/schema";
 
 type RSSFeed = {
     channel: {
@@ -140,6 +142,35 @@ async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
     console.log(JSON.stringify(feed));
 };
 
+function printFeed(feed: Feed, user: User) {
+    console.log(feed);
+    console.log(user);
+}
+
+async function handlerAddFeed(cmdName: string, ...args: string[]): Promise<void> {
+    const currentUserName = readConfig().currentUserName;
+    const currentUser = await getUserByName(currentUserName);
+    if (currentUser === undefined) {
+        throw Error(`user '${currentUser}' doesn't exist`);
+    }
+
+    const name = args[0];
+    if (name === undefined) {
+        throw Error('please provide name of a feed');
+    }
+
+    const url = args[1];
+    if (url === undefined) {
+        throw Error('please provide url of a feed');
+    }
+
+    const feed = await createFeed(name, url, currentUser.id);
+    if (feed === undefined) {
+        throw Error('failure creating a feed');
+    }
+    printFeed(feed, currentUser);
+};
+
 
 
 async function main() {
@@ -149,6 +180,7 @@ async function main() {
     registerCommand(registry, "reset", handlerReset);
     registerCommand(registry, "users", handlerUsers);
     registerCommand(registry, "agg", handlerAgg);
+    registerCommand(registry, "addfeed", handlerAddFeed);
 
     const args = process.argv.splice(2);
 
