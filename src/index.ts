@@ -1,6 +1,6 @@
 import { readConfig, setUser } from "./config";
-import { createFeed } from "./db/queries/feeds";
-import { createUser, deleteAllUsers, getUserByName, getUsers } from "./db/queries/users";
+import { createFeed, getFeeds } from "./db/queries/feeds";
+import { createUser, deleteAllUsers, getUserById, getUserByName, getUsers } from "./db/queries/users";
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
 
@@ -171,6 +171,25 @@ async function handlerAddFeed(cmdName: string, ...args: string[]): Promise<void>
     printFeed(feed, currentUser);
 };
 
+async function handlerListFeeds(cmdName: string, ...args: string[]): Promise<void> {
+
+    const results = await getFeeds();
+    if (results === undefined) {
+        throw Error('reading feeds not successful')
+    }
+    for (const feed of results) {
+        console.log('*', feed.name);
+        console.log(' ', feed.url)
+        const user = await getUserById(feed.user_id);
+        let userName;
+        if (user === undefined) {
+            userName = '*orphaned*';
+        } else {
+            userName = user.name;
+        }
+        console.log(' ', userName);
+    }
+};
 
 
 async function main() {
@@ -181,6 +200,7 @@ async function main() {
     registerCommand(registry, "users", handlerUsers);
     registerCommand(registry, "agg", handlerAgg);
     registerCommand(registry, "addfeed", handlerAddFeed);
+    registerCommand(registry, "feeds", handlerListFeeds);
 
     const args = process.argv.splice(2);
 

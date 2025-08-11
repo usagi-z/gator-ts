@@ -20,10 +20,10 @@ export async function createFeed(name: string, url: string, user_id: string) {
 //     return result;
 // }
 
-// export async function getUsers() {
-//     const results = await db.select().from(users);
-//     return results;
-// }
+export async function getFeeds() {
+    const results = await db.select().from(feeds);
+    return results;
+}
 
 // export async function deleteAllUsers() {
 //     const results = await db.delete(users).returning();
