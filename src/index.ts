@@ -137,7 +137,7 @@ async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
 
 async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
     const feed = await fetchFeed("https://www.wagslane.dev/index.xml");
-    console.log(feed);
+    console.log(JSON.stringify(feed));
 };
 
 

@@ -18,7 +18,7 @@
         bootdev-cli = pkgs.buildGoModule {
           name = "bootdev-cli";
           src = inputs.bootdev-cli;
-          vendorHash = "";
+          vendorHash = "sha256-jhRoPXgfntDauInD+F7koCaJlX4XDj+jQSe/uEEYIMM=";
         };
 
       in {

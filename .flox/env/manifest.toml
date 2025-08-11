@@ -18,7 +18,6 @@ version = 1
 nodejs.pkg-path = "nodejs"
 typescript-language-server.pkg-path = "typescript-language-server"
 typescript.pkg-path = "typescript"
-bootdev-cli.pkg-path = "bootdev-cli"
 
 
 ## Environment Variables ---------------------------------------------
