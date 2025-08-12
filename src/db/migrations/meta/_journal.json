@@ -15,6 +15,13 @@
       "when": 1754922350219,
       "tag": "0001_harsh_winter_soldier",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1755006067904,
+      "tag": "0002_jazzy_killraven",
+      "breakpoints": true
     }
   ]
 }

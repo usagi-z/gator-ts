@@ -1,5 +1,5 @@
 import { readConfig, setUser } from "./config";
-import { createFeed, getFeeds } from "./db/queries/feeds";
+import { createFeed, createFeedFollow, getFeedByUrl, getFeedFollowsForUser, getFeeds } from "./db/queries/feeds";
 import { createUser, deleteAllUsers, getUserById, getUserByName, getUsers } from "./db/queries/users";
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
@@ -143,8 +143,7 @@ async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
 };
 
 function printFeed(feed: Feed, user: User) {
-    console.log(feed);
-    console.log(user);
+    console.log('adding feed:', feed.name, 'as user', user.name);
 }
 
 async function handlerAddFeed(cmdName: string, ...args: string[]): Promise<void> {
@@ -168,11 +167,12 @@ async function handlerAddFeed(cmdName: string, ...args: string[]): Promise<void>
     if (feed === undefined) {
         throw Error('failure creating a feed');
     }
+
+    const follow = await createFeedFollow(currentUser.id, feed.id);
     printFeed(feed, currentUser);
 };
 
 async function handlerListFeeds(cmdName: string, ...args: string[]): Promise<void> {
-
     const results = await getFeeds();
     if (results === undefined) {
         throw Error('reading feeds not successful')
@@ -191,6 +191,42 @@ async function handlerListFeeds(cmdName: string, ...args: string[]): Promise<voi
     }
 };
 
+async function handlerFollow(cmdName: string, ...args: string[]): Promise<void> {
+    const currentUserName = readConfig().currentUserName;
+    const currentUser = await getUserByName(currentUserName);
+    if (currentUser === undefined) {
+        throw Error(`user '${currentUser}' doesn't exist`);
+    }
+
+    const url = args[0];
+    if (url === undefined) {
+        throw Error('please provide a url of a feed');
+    }
+
+    const feed = await getFeedByUrl(url);
+    if (url === undefined) {
+        throw Error('feed not found');
+    }
+
+    const follow = await createFeedFollow(currentUser.id, feed.id);
+    console.log('following feed:', follow.feedName);
+    console.log('as user:', follow.userName);
+
+};
+
+async function handlerFollowing(cmdName: string, ...args: string[]): Promise<void> {
+    const currentUserName = readConfig().currentUserName;
+    const currentUser = await getUserByName(currentUserName);
+    if (currentUser === undefined) {
+        throw Error(`user '${currentUser}' doesn't exist`);
+    }
+    const feedsFollowed = await getFeedFollowsForUser(currentUser.id);
+    console.log('user', currentUser.name, 'is following:')
+    for (const ff of feedsFollowed) {
+        console.log('-', ff.feedName);
+    }
+};
+
 
 async function main() {
     const registry: CommandRegistry = {};
@@ -201,6 +237,8 @@ async function main() {
     registerCommand(registry, "agg", handlerAgg);
     registerCommand(registry, "addfeed", handlerAddFeed);
     registerCommand(registry, "feeds", handlerListFeeds);
+    registerCommand(registry, "follow", handlerFollow);
+    registerCommand(registry, "following", handlerFollowing);
 
     const args = process.argv.splice(2);
 
