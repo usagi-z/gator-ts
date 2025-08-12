@@ -15,17 +15,12 @@ export async function createFeed(name: string, url: string, user_id: string) {
     return result;
 }
 
-// export async function getUserByName(name: string) {
-//     const [result] = await db.select().from(users).where(eq(users.name, name))
-//     return result;
+// export async function createFeedFollow() {
+//     const results = await db.select().from(feeds);
+//     return results;
 // }
 
 export async function getFeeds() {
     const results = await db.select().from(feeds);
     return results;
 }
-
-// export async function deleteAllUsers() {
-//     const results = await db.delete(users).returning();
-//     return results;
-// }
