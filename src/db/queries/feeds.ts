@@ -1,6 +1,6 @@
 import { db } from "..";
 import { users, feeds, feedFollows } from "../schema";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 
 export async function createFeed(name: string, url: string, user_id: string) {
@@ -36,6 +36,14 @@ export async function createFeedFollow(userId: string, feedId: string) {
         .innerJoin(users, eq(feedFollows.user_id, users.id))
         .where(eq(feedFollows.id, feedFollow.id))
     return result;
+}
+
+export async function removeFeedFollow(userId: string, feedId: string) {
+    const deletedFeedFollow = await db
+    .delete(feedFollows)
+        .where(and(eq(feedFollows.user_id, userId),
+                   eq(feedFollows.feed_id, feedId)));
+
 }
 
 export async function getFeedFollowsForUser(userId: string) {
