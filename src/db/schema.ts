@@ -18,6 +18,7 @@ export const feeds = pgTable("feeds", {
         .notNull()
         .defaultNow()
         .$onUpdate(() => new Date()),
+    lastFetchedAt: timestamp("last_fetched_at"),
     name: text("name").notNull(),
     url: text("url").notNull().unique(),
     user_id: uuid("user_id")
@@ -38,7 +39,7 @@ export const feedFollows = pgTable("feed_follows", {
     feed_id: uuid("feed_id")
         .notNull()
         .references(() => feeds.id, { onDelete: 'cascade' }),
-}, (t) => [unique().on(t.user_id, t.feed_id) ]);
+}, (t) => [unique().on(t.user_id, t.feed_id)]);
 
 export type Feed = typeof feeds.$inferSelect;
 export type User = typeof users.$inferSelect;

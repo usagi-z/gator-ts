@@ -1,5 +1,5 @@
 import { readConfig, setUser } from "./config";
-import { createFeed, createFeedFollow, getFeedByUrl, getFeedFollowsForUser, getFeeds, removeFeedFollow } from "./db/queries/feeds";
+import { createFeed, createFeedFollow, getFeedByUrl, getFeedFollowsForUser, getFeeds, getNextFeedToFetch, removeFeedFollow } from "./db/queries/feeds";
 import { createUser, deleteAllUsers, getUserById, getUserByName, getUsers } from "./db/queries/users";
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
@@ -249,6 +249,9 @@ async function handlerUnfollow(cmdName: string, user: User, ...args: string[]): 
 
 };
 
+// async function scrapeFeeds() {
+//     const next = await getNextFeedToFetch();
+// }
 
 async function main() {
     const registry: CommandRegistry = {};
