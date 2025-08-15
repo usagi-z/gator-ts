@@ -156,13 +156,40 @@ async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
     });
 };
 
+async function scrapeFeeds() {
+    const next = await getNextFeedToFetch();
+    await markFeedFetched(next.id);
+    console.log('fetching feed:', next.name);
+    const feed = await fetchFeed(next.url);
+    for (const item of feed.channel.item) {
+        console.log('*', item.title);
+    }
+    console.log("\n");
+}
+
 async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
     const timeBetweenReqsArg = args[0];
     if (timeBetweenReqsArg === undefined) {
         throw Error('need a time_between_reqs argument');
     }
     const timeBetweenReqs = parseDuration(timeBetweenReqsArg);
+    console.log('collecting feeds every', timeBetweenReqs, 'ms');
 
+    const handleError = (error: any) => {
+        console.error(error);
+    };
+    scrapeFeeds().catch(handleError);
+    const interval = setInterval(() => {
+        scrapeFeeds().catch(handleError);
+    }, timeBetweenReqs);
+
+    await new Promise<void>((resolve) => {
+        process.on("SIGINT", () => {
+            console.log("shutting down feed aggregator...");
+            clearInterval(interval);
+            resolve();
+        });
+    });
 };
 
 function printFeed(feed: Feed, user: User) {
@@ -185,7 +212,7 @@ async function handlerAddFeed(cmdName: string, user: User, ...args: string[]): P
         throw Error('failure creating a feed');
     }
 
-    const follow = await createFeedFollow(user.id, feed.id);
+    await createFeedFollow(user.id, feed.id);
     printFeed(feed, user);
 };
 
@@ -254,15 +281,6 @@ async function handlerUnfollow(cmdName: string, user: User, ...args: string[]): 
 
 };
 
-async function scrapeFeeds() {
-    const next = await getNextFeedToFetch();
-    await markFeedFetched(next.id);
-    const feed = await fetchFeed(next.url);
-    for (const i of feed.channel.item) {
-        console.log('*', i.title);
-    }
-}
-
 async function main() {
     const registry: CommandRegistry = {};
     registerCommand(registry, "login", handlerLogin);
@@ -292,5 +310,6 @@ async function main() {
     }
     process.exit(0);
 }
+
 
 main();
