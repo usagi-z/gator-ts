@@ -84,7 +84,7 @@ export async function getNextFeedToFetch() {
     const [result] =  await db
         .select()
         .from(feeds)
-        .orderBy(sql`${feeds.lastFetchedAt} desc nulls first`)
+        .orderBy(sql`${feeds.lastFetchedAt} nulls first`)
         .limit(1);
     return result;
 }

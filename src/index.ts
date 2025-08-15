@@ -1,8 +1,9 @@
 import { readConfig, setUser } from "./config";
-import { createFeed, createFeedFollow, getFeedByUrl, getFeedFollowsForUser, getFeeds, getNextFeedToFetch, removeFeedFollow } from "./db/queries/feeds";
+import { createFeed, createFeedFollow, getFeedByUrl, getFeedFollowsForUser, getFeeds, getNextFeedToFetch, markFeedFetched, removeFeedFollow } from "./db/queries/feeds";
 import { createUser, deleteAllUsers, getUserById, getUserByName, getUsers } from "./db/queries/users";
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
+import { parseDuration } from "./util";
 
 type RSSFeed = {
     channel: {
@@ -156,8 +157,12 @@ async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
 };
 
 async function handlerAgg(cmdName: string, ...args: string[]): Promise<void> {
-    const feed = await fetchFeed("https://www.wagslane.dev/index.xml");
-    console.log(JSON.stringify(feed));
+    const timeBetweenReqsArg = args[0];
+    if (timeBetweenReqsArg === undefined) {
+        throw Error('need a time_between_reqs argument');
+    }
+    const timeBetweenReqs = parseDuration(timeBetweenReqsArg);
+
 };
 
 function printFeed(feed: Feed, user: User) {
@@ -249,9 +254,14 @@ async function handlerUnfollow(cmdName: string, user: User, ...args: string[]): 
 
 };
 
-// async function scrapeFeeds() {
-//     const next = await getNextFeedToFetch();
-// }
+async function scrapeFeeds() {
+    const next = await getNextFeedToFetch();
+    await markFeedFetched(next.id);
+    const feed = await fetchFeed(next.url);
+    for (const i of feed.channel.item) {
+        console.log('*', i.title);
+    }
+}
 
 async function main() {
     const registry: CommandRegistry = {};
