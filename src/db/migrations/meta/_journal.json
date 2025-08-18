@@ -29,6 +29,13 @@
       "when": 1755247956655,
       "tag": "0003_green_may_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1755517706009,
+      "tag": "0004_naive_the_renegades",
+      "breakpoints": true
     }
   ]
 }
