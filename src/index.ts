@@ -4,7 +4,7 @@ import { createUser, deleteAllUsers, getUserById, getUserByName, getUsers } from
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
 import { parseDuration } from "./util";
-import { createPost } from "./db/queries/posts";
+import { createPost, getPostsForUser } from "./db/queries/posts";
 
 type RSSFeed = {
   channel: {
@@ -291,6 +291,23 @@ async function handlerUnfollow(cmdName: string, user: User, ...args: string[]): 
 
 };
 
+async function handlerBrowse(cmdName: string, user: User, ...args: string[]): Promise<void> {
+  const limitArg = args[0];
+  let limit;
+  if (limitArg === undefined) {
+    limit = 2;
+  } else {
+    limit = Number(limitArg);
+  }
+  const posts = await getPostsForUser(user.id, limit);  
+  for (const post of posts) {
+    console.log('*', post.posts.title);
+    console.log(' ', post.posts.url);
+    console.log(' ', post.posts.publishedAt);
+  }
+  
+};
+
 async function main() {
   const registry: CommandRegistry = {};
   registerCommand(registry, "login", handlerLogin);
@@ -303,6 +320,7 @@ async function main() {
   registerCommand(registry, "follow", middlewareLoggedIn(handlerFollow));
   registerCommand(registry, "following", middlewareLoggedIn(handlerFollowing));
   registerCommand(registry, "unfollow", middlewareLoggedIn(handlerUnfollow));
+  registerCommand(registry, "browse", middlewareLoggedIn(handlerBrowse));
 
   const args = process.argv.splice(2);
 

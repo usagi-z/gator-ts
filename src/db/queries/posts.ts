@@ -18,14 +18,15 @@ export async function createPost(title: string, url: string, description: string
     return result;
 }
 
-export async function getPostsForUser(userId: string) {
+export async function getPostsForUser(userId: string, limit: number) {
     const results = await db
         .select()
         .from(posts)
-        .innerJoin(feedFollows, eq(feedFollows.id, posts.feedId))
+        .innerJoin(feedFollows, eq(feedFollows.feed_id, posts.feedId))
         .where(eq(feedFollows.user_id, userId))
         // TODO should it be desc?
-        .orderBy(posts.publishedAt);
+        .orderBy(posts.publishedAt)
+        .limit(limit);
 
     return results;
 }
