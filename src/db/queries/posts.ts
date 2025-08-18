@@ -13,7 +13,8 @@ export async function createPost(title: string, url: string, description: string
             publishedAt,
             feedId,
         })
-        .returning();
+        .returning()
+        .onConflictDoNothing();
     return result;
 }
 

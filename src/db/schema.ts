@@ -42,7 +42,10 @@ export const feedFollows = pgTable("feed_follows", {
 }, (t) => [unique().on(t.user_id, t.feed_id)]);
 
 export const posts = pgTable("posts", {
-    id: uuid("id").primaryKey().defaultRandom().notNull(),
+    id: uuid("id")
+        .primaryKey()
+        .defaultRandom()
+        .notNull(),
     createdAt: timestamp("created_at")
         .notNull()
         .defaultNow(),

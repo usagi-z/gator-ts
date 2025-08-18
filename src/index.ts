@@ -72,7 +72,6 @@ async function fetchFeed(feedURL: string): Promise<RSSFeed> {
 }
 
 
-
 type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
 
 type UserCommandHandler = (
@@ -166,7 +165,7 @@ async function scrapeFeeds() {
     console.log(' ', item.pubDate);
     const result = await createPost(
       item.title,
-      next.url,
+      item.link,
       item.description,
       new Date(item.pubDate),
       next.id
