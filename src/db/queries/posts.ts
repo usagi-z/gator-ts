@@ -1,6 +1,6 @@
 import { db } from "..";
 import { feedFollows, posts } from "../schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 
 export async function createPost(title: string, url: string, description: string, publishedAt: Date, feedId: string) {
@@ -24,8 +24,7 @@ export async function getPostsForUser(userId: string, limit: number) {
         .from(posts)
         .innerJoin(feedFollows, eq(feedFollows.feed_id, posts.feedId))
         .where(eq(feedFollows.user_id, userId))
-        // TODO should it be desc?
-        .orderBy(posts.publishedAt)
+        .orderBy(desc(posts.publishedAt))
         .limit(limit);
 
     return results;
